@@ -8,7 +8,10 @@
 // Wurlitzer sound. The pickup works into a high resistance, so lows are rolled
 // off (a first-order high-pass). Then the preamp, the 200A's VIBRATO (really a
 // tremolo: an oscillator modulating the preamp's gain; only depth is on the
-// panel), the power amp and the two small speakers. Each reed has its first
+// panel), the power amp and the two small speakers. AMP DRIVE (not on a real
+// 200A) sends that out into a valve combo pushed into overdrive, as 1970s rock
+// bands did on stage and in the studio: tightened lows, a mid push, asymmetric
+// valve clipping, a 12" cab rolling off the fizz. At 0 the amp is out. Each reed has its first
 // two bending modes (cantilever ratios 1 : 6.27), harder blows bring in more of
 // the second; dampers stop the reed when the key (and sustain pedal) is up.
 //
@@ -29,6 +32,17 @@ namespace
 const double kMode2 = 6.267, kMode3 = 17.55;     // cantilever beam overtone ratios
 const double kTremHz = 5.6;                      // 200A vibrato rate (estimate)
 const double kTremDepth = 0.75;                  // gain dip at full VIBRATO (estimate)
+const double kAmpLevel = 0.42;                   // AMP DRIVE output, about level with the clean 200A
+
+// AMP DRIVE knob to amp drive: 0 - 5 tapers from clean to a light valve crunch
+// (the first tenth of the amp's range, set from the user's ear against "Shine My
+// Machine"), 5 - 10 climbs on into full overdrive
+double driveOf (double knob)
+{
+    if (knob <= 0.5) return 0.2 * knob;
+    const double t = (knob - 0.5) / 0.5;
+    return 0.1 + 0.9 * t * std::sqrt (t);
+}
 
 double perSample (double tau, double sr) { return tau <= 0.0 ? 0.0 : std::exp (-1.0 / (tau * sr)); }
 
@@ -72,6 +86,11 @@ void WurliEngine::prepare (double s)
     dcBlock.set (12.0, sr);
     volS.setTime (0.01, sr); volS.v = pv[kWuVol];
     vibS.setTime (0.02, sr); vibS.v = pv[kWuVib];
+    ampHp.highpass (130.0, 0.7, sr);
+    ampMid.peak (850.0, 0.8, 7.0, sr);
+    ampCab1.lowpass (4200.0, 0.75, sr);
+    ampCab2.lowpass (5200.0, 0.6, sr);
+    drvS.setTime (0.02, sr); drvS.v = driveOf (pv[kWuDrive]);
     silence();
 }
 
@@ -129,6 +148,7 @@ void WurliEngine::silence()
     clearReeds (r, kVoices);
     pedal = false;
     pre.reset(); spkHp.reset(); spkPk.reset(); spkLp.reset(); dcBlock.reset();
+    ampHp.reset(); ampMid.reset(); ampCab1.reset(); ampCab2.reset();
 }
 
 void WurliEngine::render (float* out, int n)
@@ -163,7 +183,25 @@ void WurliEngine::render (float* out, int n)
         y *= (vol / 0.7) * (vol / 0.7) * 0.4;
         y = 0.9 * softClip (y / 0.9);
         y = spkLp.tick (spkPk.tick (spkHp.tick (y)));
-        out[i] = (float) dcBlock.hp (y);
+        y = dcBlock.hp (y);
+        // AMP DRIVE: the outside valve amp (bypassed at 0)
+        const double drv = drvS.tick (driveOf (pv[kWuDrive]));
+        if (drv > 1e-4)
+        {
+            const double g = 1.5 + 40.0 * drv * drv;
+            const double bias = 0.25 * drv;                     // uneven clipping: even harmonics
+            double a = ampMid.tick (ampHp.tick (y)) * g;
+            a = softClip (a + bias) - softClip (bias);
+            a = 0.85 * softClip (a * 1.6) / 1.6 * (1.0 + 0.6 * drv);   // power valves
+            a = ampCab2.tick (ampCab1.tick (a)) * kAmpLevel * (1.3 - 0.3 * drv);
+            const double mix = drv < 0.1 ? drv / 0.1 : 1.0;    // eases the amp in from 0
+            y += mix * (a - y);
+        }
+        else
+        {
+            ampHp.reset(); ampMid.reset(); ampCab1.reset(); ampCab2.reset();
+        }
+        out[i] = (float) y;
     }
 }
 

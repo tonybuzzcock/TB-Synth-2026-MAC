@@ -104,6 +104,10 @@ enum Param
     kMdLfo, kMdVib, kMdLfoFlt,
     kMdPoly, kMdGlide, kMdVol,
 
+    // Wurlitzer 200A, added later (kept at the end so saved presets and sessions
+    // stay valid): AMP DRIVE, the 200A played into an outside valve amp and cab
+    kWuDrive,
+
     kNumParams
 };
 
@@ -431,6 +435,9 @@ const ParamInfo kParams[kNumParams] = {
     { "MdPoly",   "MONO / POLY",    kModular, 2, 0.0f, kUChoice, "MONO|POLY" },
     { "MdGlide",  "GLIDE",          kModular, 0, 0.0f, kUSecs, 0 },
     { "MdVol",    "VOLUME",         kModular, 0, 0.7f, kUDial, 0 },
+
+    // Wurlitzer 200A, added later: 0 = the 200A on its own, as before
+    { "WuDrive",  "AMP DRIVE",      kWurlitzer, 0, 0.0f, kUDial, 0 },
 };
 
 inline const char* instrumentName (int k)

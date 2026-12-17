@@ -196,6 +196,8 @@ private:
     Biquad pre, spkHp, spkPk, spkLp;
     OnePole dcBlock;
     Smooth volS, vibS;
+    Biquad ampHp, ampMid, ampCab1, ampCab2;     // AMP DRIVE: outside valve amp and cab
+    Smooth drvS;
 };
 
 //==============================================================================

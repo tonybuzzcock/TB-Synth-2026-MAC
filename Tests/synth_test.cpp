@@ -395,6 +395,28 @@ int main (int argc, char** argv)
         }
         check (mx / mn > 1.8, "VIBRATO modulates the level");
         s.setParam (kWuVib, 0.0f);
+        // AMP DRIVE: squares the reed up (lower crest factor), peaks about where they were
+        double crest[2], rms[2], pks[2];
+        const float drv[2] = { 0.0f, 1.0f };
+        for (int k = 0; k < 2; ++k)
+        {
+            s.setParam (kWuDrive, drv[k]);
+            std::vector<float> z;
+            render (s, z, 0, SR / 2);
+            z.clear();
+            s.midi (0x90, 57, 112);
+            render (s, z, 0, SR / 2);
+            s.midi (0x80, 57, 0);
+            double pk = 0.0;
+            for (int i = SR / 20; i < SR / 2; ++i) pk = std::max (pk, (double) std::fabs (z[i]));
+            rms[k] = rmsOf (z, SR / 20, SR / 2);
+            crest[k] = pk / rms[k];
+            pks[k] = pk;
+        }
+        std::printf ("  AMP DRIVE: crest clean %.2f, driven %.2f; peaks %.3f / %.3f\n", crest[0], crest[1], pks[0], pks[1]);
+        check (crest[1] < crest[0] * 0.8, "AMP DRIVE clips the 200A like a pushed valve amp");
+        check (pks[1] > 0.5 * pks[0] && pks[1] < 1.3 * pks[0], "and peaks no louder than the clean 200A (the sustain comes up, as a pushed amp does)");
+        s.setParam (kWuDrive, 0.0f);
     }
     {
         // Hammond percussion: single trigger

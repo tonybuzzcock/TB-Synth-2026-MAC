@@ -49,6 +49,8 @@ int main()
                && a.name (bankSlot (kOBX, 0)) == "Queen" && a.name (bankSlot (kOBX, 1)) == "Japan" && a.name (bankSlot (kOBX, 2)) == "Foxx"
                && a.name (bankSlot (kMinimoog, 0)) == "Carlos",
                "factory presets: Supertramp, Superstition, Quatro, Moroder, Queen, Japan, Foxx, Carlos");
+        check (a.name (bankSlot (kWurlitzer, 1)) == "Shine My Machine" && a.get (bankSlot (kWurlitzer, 1), w)
+               && std::fabs (w[kWuDrive] - 0.48f) < 1e-6f && w[kWuVib] == 0.0f, "factory preset: Shine My Machine");
         check (a.get (wurli, w) && instIndex (w[kInst]) == kWurlitzer && std::fabs (w[kWuVol] - 0.85f) < 1e-6f
                && w[kWuVib] == 0.0f && w[kMgCutoff] == kParams[kMgCutoff].def,
                "a factory preset selects its instrument, sets what it lists and leaves the rest at defaults");
@@ -121,7 +123,8 @@ int main()
         check (m.load(), "a first-release file is read");
         check (m.has (bankSlot (kHammond, 2)) && m.name (bankSlot (kHammond, 2)) == "Gospel organ" && m.has (bankSlot (kHammond, 3)),
                "its B-3 presets go to the B-3 bank, in order");
-        check (m.name (bankSlot (kWurlitzer, 0)) == "Supertramp" && m.name (bankSlot (kWurlitzer, 1)) == "My Wurli",
+        check (m.name (bankSlot (kWurlitzer, 0)) == "Supertramp" && m.name (bankSlot (kWurlitzer, 1)) == "Shine My Machine"
+               && m.name (bankSlot (kWurlitzer, 2)) == "My Wurli",
                "factory presets keep the first keys; earlier saves follow them");
         check (m.name (0) == "Carlos" && ! m.has (14), "nothing of theirs is left in the Minimoog bank");
     }

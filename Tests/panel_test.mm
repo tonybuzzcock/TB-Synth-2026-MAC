@@ -391,6 +391,10 @@ int main (int argc, char** argv)
         pump (0.1);
         PICK (bankSlot (kWurlitzer, 0));
         check (std::fabs (e->getParameter (e, kWuVol) - 0.85f) < 1e-5f, "Wurlitzer 'Supertramp'");
+        PICK (bankSlot (kWurlitzer, 1));
+        check (std::fabs (e->getParameter (e, kWuDrive) - 0.48f) < 1e-5f && e->getParameter (e, kWuVib) == 0.0f, "Wurlitzer 'Shine My Machine'");
+        pump (0.1);
+        renderPNG (panel, dir + "/panel_shine_my_machine.png");
     }
     {
         // DEFAULT: this instrument back to its defaults, nothing else
@@ -404,7 +408,7 @@ int main (int argc, char** argv)
                "DEFAULT puts this instrument's controls back to their defaults");
         check (e->getParameter (e, kMgCutoff) == 0.9f && e->getParameter (e, kMaster) == 0.5f && instIndex (e->getParameter (e, kInst)) == kWurlitzer,
                "and leaves the other instruments, MASTER and the instrument alone");
-        check (automateCalls == 2, "telling the host about each control it moved");
+        check (automateCalls == 3, "telling the host about each control it moved");
         pump (0.1);
         renderPNG (panel, dir + "/panel_default.png");
         e->setParameter (e, kMgCutoff, kParams[kMgCutoff].def);
@@ -424,10 +428,10 @@ int main (int argc, char** argv)
         pump (0.2);
         bool named = false;
         char wantLine[96];
-        std::snprintf (wantLine, sizeof (wantLine), "name %d: Wurli with the vibrato up", bankSlot (kWurlitzer, 1) + 1);
+        std::snprintf (wantLine, sizeof (wantLine), "name %d: Wurli with the vibrato up", bankSlot (kWurlitzer, 2) + 1);
         FILE* pf = std::fopen (presetFile.c_str(), "r");
         if (pf) { char ln[8192]; while (std::fgets (ln, sizeof (ln), pf)) if (std::strstr (ln, wantLine)) named = true; std::fclose (pf); }
-        check (named, "SAVE again adds it to the menu, after 'Supertramp'");
+        check (named, "SAVE again adds it to the menu, after 'Supertramp' and 'Shine My Machine'");
         bool gone = true;
         for (int tries = 0; tries < 10; ++tries)
         {
@@ -438,7 +442,8 @@ int main (int argc, char** argv)
         }
         check (gone, "and the name field goes away");
         NSMenu* m = [(id) panel presetMenu];
-        check ([m numberOfItems] == 2 && [[[m itemAtIndex: 1] title] isEqualToString: @"2   Wurli with the vibrato up"], "the menu shows it as number 2");
+        check ([m numberOfItems] == 3 && [[[m itemAtIndex: 1] title] isEqualToString: @"2   Shine My Machine"]
+               && [[[m itemAtIndex: 2] title] isEqualToString: @"3   Wurli with the vibrato up"], "the menu shows it as number 3");
         renderPNG (panel, dir + "/panel_preset_saved.png");
         // Return works as the second SAVE too
         e->setParameter (e, kWuVol, 0.4f);
@@ -448,7 +453,7 @@ int main (int argc, char** argv)
         if (field) { [field setStringValue: @"Quiet one"]; [field sendAction: [field action] to: [field target]]; }
         pump (0.2);
         m = [(id) panel presetMenu];
-        check ([m numberOfItems] == 3 && [[[m itemAtIndex: 2] title] isEqualToString: @"3   Quiet one"], "Return adds it too (number 3)");
+        check ([m numberOfItems] == 4 && [[[m itemAtIndex: 3] title] isEqualToString: @"4   Quiet one"], "Return adds it too (number 4)");
         // Esc, or a click elsewhere, cancels
         click (win, panel, savePt);
         field = nil;
@@ -462,12 +467,12 @@ int main (int argc, char** argv)
         click (win, panel, savePt);
         click (win, panel, NSMakePoint (300, 300));
         pump (0.2);
-        check ([[(id) panel presetMenu] numberOfItems] == 3, "Esc or a click elsewhere cancels: nothing added");
+        check ([[(id) panel presetMenu] numberOfItems] == 4, "Esc or a click elsewhere cancels: nothing added");
         // recall
         e->setParameter (e, kWuVib, 0.1f);
         e->setParameter (e, kWuVol, 0.9f);
         automateCalls = 0;
-        PICK (bankSlot (kWurlitzer, 1));
+        PICK (bankSlot (kWurlitzer, 2));
         check (std::fabs (e->getParameter (e, kWuVib) - 0.8f) < 1e-5f && e->getParameter (e, kWuVol) == kParams[kWuVol].def,
                "choosing it from the menu brings it back");
         check (automateCalls >= kNumParams, "recall tells the host about every parameter");

@@ -141,6 +141,7 @@ const Ctl kCtls[] = {
     // ------------------------------------------------------------ Wurlitzer 200A
     { kWuVol,     kKnob,     530, 290, 32, "VOLUME", "0", "10", kRed },
     { kWuVib,     kKnob,     710, 290, 32, "VIBRATO", "0", "10", kGrey },
+    { kWuDrive,   kKnob,     960, 290, 32, "AMP DRIVE", "0", "10", kRed },
 
     // ------------------------------------------------------------ Hammond B-3 + Leslie 122
     { kB3Db1,     kDrawbar,   90, 0, 0, "16'", "", "", 0 },
@@ -380,6 +381,7 @@ const Section kSections[] = {
     { kSolina,    818, 120, 252, 330, "ENVELOPE" },
     { kSolina,   1078, 120, 150, 330, "OUTPUT" },
     { kWurlitzer, 400, 140, 440, 300, "ELECTRONIC PIANO" },
+    { kWurlitzer, 860, 140, 200, 300, "AMPLIFIER" },
     { kHammond,    12, 76, 628, 424, "UPPER MANUAL DRAWBARS" },
     { kHammond,   648, 76, 284, 214, "PERCUSSION" },
     { kHammond,   648, 298, 284, 202, "VIBRATO" },
